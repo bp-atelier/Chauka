@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { APP_META } from '../config/appMeta';
 import { useGameStore } from '../state/gameStore';
 
@@ -26,14 +26,49 @@ export function AboutModal({ onClearCache }: AboutModalProps) {
   const setToastMessage = useGameStore((s) => s.setToastMessage);
 
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (activeModal !== 'about') {
+      setTipOpen(false);
+      setCopiedUpi(false);
+    }
+  }, [activeModal]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (activeModal !== 'about') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (tipOpen) {
+          setTipOpen(false);
+        } else {
+          setActiveModal('none');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeModal, tipOpen, setActiveModal]);
 
   if (activeModal !== 'about') {
     return null;
   }
 
-  const handleClose = () => setActiveModal('none');
+  const handleClose = () => {
+    setTipOpen(false);
+    setActiveModal('none');
+  };
 
   const handleCopyUpi = async () => {
     try {
@@ -50,8 +85,14 @@ export function AboutModal({ onClearCache }: AboutModalProps) {
         document.body.removeChild(input);
       }
       setCopiedUpi(true);
-      setToastMessage('UPI ID copied to clipboard.');
-      setTimeout(() => setCopiedUpi(false), 2000);
+      setToastMessage('UPI ID copied');
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedUpi(false);
+        copyTimerRef.current = null;
+      }, 1800);
     } catch {
       setToastMessage('Could not copy UPI ID.');
     }
@@ -67,165 +108,223 @@ export function AboutModal({ onClearCache }: AboutModalProps) {
     }
   };
 
+  const qrSrc = `${import.meta.env.BASE_URL}upi-qr.png`;
+
   return (
     <div
       class="modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="about-modal-title"
+      aria-labelledby={tipOpen ? 'tip-modal-title' : 'about-modal-title'}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
-          handleClose();
+          if (tipOpen) {
+            setTipOpen(false);
+          } else {
+            handleClose();
+          }
         }
       }}
     >
-      <div class="modal-card">
-        <div class="modal-header">
-          <h2 id="about-modal-title" class="modal-title">
-            About
-            <span class="badge badge--version">
-              {APP_META.appName} v{APP_META.version}
-            </span>
-          </h2>
+      {tipOpen ? (
+        <div class="modal-card tip-card">
           <button
             type="button"
-            class="modal-close"
-            aria-label="Close About"
-            onClick={handleClose}
+            class="modal-close tip-close"
+            aria-label="Close Send a Tip"
+            onClick={() => setTipOpen(false)}
           >
             ×
           </button>
-        </div>
 
-        <div class="modal-body">
-          {/* Developer Info & Credits */}
-          <div class="section-card">
-            <h3 class="section-title">Developer Info &amp; Credits</h3>
-            <p class="about-bio">
-              Crafted by <strong>{APP_META.developerName}</strong>. {APP_META.developerBio}
+          <div class="tip-header">
+            <span class="tip-kicker">With Gratitude</span>
+            <h2 id="tip-modal-title" class="tip-title">
+              Send a Tip
+            </h2>
+            <p class="tip-intro">
+              If you enjoy playing Chauka, a small tip helps support future updates and new indie apps.
             </p>
-            <div class="link-list">
-              <a
-                class="chip-link"
-                href={`mailto:${APP_META.contactEmail}`}
-              >
-                Email: {APP_META.contactEmail}
-              </a>
-              <a
-                class="chip-link"
-                href={APP_META.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub
-              </a>
-              <a
-                class="chip-link"
-                href={APP_META.portfolioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Portfolio
-              </a>
+          </div>
+
+          <div class="tip-qr-card">
+            <img
+              src={qrSrc}
+              alt="UPI QR code for Bishal Poonia"
+              class="tip-qr-img"
+              width={156}
+              height={156}
+              decoding="async"
+            />
+            <span class="tip-qr-caption">{APP_META.upiApps}</span>
+          </div>
+
+          <div class="tip-details">
+            <div class="tip-detail-row">
+              <span class="tip-detail-label">Payee Name</span>
+              <span class="tip-detail-value">{APP_META.upiPayeeName}</span>
+            </div>
+            <div class="tip-detail-row">
+              <span class="tip-detail-label">UPI ID</span>
+              <span class="tip-detail-upi">
+                <code class="upi-id" title={APP_META.upiId}>
+                  {APP_META.upiId}
+                </code>
+                <button
+                  type="button"
+                  class={`btn-copy ${copiedUpi ? 'btn-copy--copied' : ''}`}
+                  onClick={handleCopyUpi}
+                >
+                  {copiedUpi ? '✓ Copied' : 'Copy'}
+                </button>
+              </span>
+            </div>
+            <div class="tip-detail-row">
+              <span class="tip-detail-label">Note</span>
+              <span class="tip-detail-value">{APP_META.upiNote}</span>
             </div>
           </div>
 
-          {/* Support Me */}
-          <div class="section-card">
-            <h3 class="section-title">Support Me</h3>
-
-            <div class="upi-row">
-              <span class="upi-id" title={APP_META.upiId}>
-                UPI: {APP_META.upiId}
-              </span>
-              <button
-                type="button"
-                class="btn-secondary"
-                onClick={handleCopyUpi}
-              >
-                {copiedUpi ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-
-            {!isOnline && (
-              <p class="offline-notice">
-                You are offline. UPI ID is ready to copy, and external payment links require an internet connection.
-              </p>
-            )}
-
+          <div class="tip-actions">
             <a
-              class="chip-link"
-              href={APP_META.kofiUrl}
+              class="tip-action-btn tip-action-btn--upi"
+              href={APP_META.upiDeepLink}
+            >
+              Open UPI App
+            </a>
+            <a
+              class="tip-action-btn tip-action-btn--coffee"
+              href={APP_META.buyMeACoffeeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                justifyContent: 'center',
-                padding: '10px 14px',
-                borderColor: 'rgba(255, 90, 54, 0.36)',
-                background: 'rgba(255, 90, 54, 0.14)',
-              }}
             >
-              Support {APP_META.upiPayeeName} on Ko-fi
+              Buy Me a Coffee
             </a>
           </div>
 
-          {/* Local Stats & Storage Manager */}
-          <div class="section-card">
-            <h3 class="section-title">Local Stats &amp; Storage</h3>
+          {!isOnline && (
+            <p class="tip-offline-note">
+              You are offline. The QR code and UPI ID work anytime; external links need internet.
+            </p>
+          )}
 
-            <div class="stats-grid">
-              <div class="stat-tile">
-                <div class="stat-tile__value">{stats.currentWinStreak}</div>
-                <div class="stat-tile__label">Current Streak</div>
-              </div>
-              <div class="stat-tile">
-                <div class="stat-tile__value">{stats.bestWinStreak}</div>
-                <div class="stat-tile__label">Best Streak</div>
-              </div>
-              <div class="stat-tile">
-                <div class="stat-tile__value">{stats.totalChaukas}</div>
-                <div class="stat-tile__label">Total Chaukas</div>
-              </div>
-              <div class="stat-tile">
-                <div class="stat-tile__value">{stats.hardAiWins}</div>
-                <div class="stat-tile__label">Hard AI Wins</div>
-              </div>
-            </div>
-
-            <div class="storage-row">
-              <span>Cached Themes: <strong>{formatBytes(storageUsedBytes)}</strong></span>
-              <button
-                type="button"
-                class="btn-secondary"
-                disabled={clearing}
-                onClick={handleClearThemes}
-              >
-                {clearing ? 'Clearing...' : 'Clear Cached Themes'}
-              </button>
-            </div>
-          </div>
-
-          {/* Privacy Policy Accordion */}
-          <div class="section-card">
+          <p class="tip-closing">
+            Thank you sincerely for your kindness and support.
+          </p>
+        </div>
+      ) : (
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="about-modal-title" class="modal-title">
+              About
+              <span class="badge badge--version">
+                {APP_META.appName} v{APP_META.version}
+              </span>
+            </h2>
             <button
               type="button"
-              class="accordion-trigger"
-              aria-expanded={privacyOpen}
-              onClick={() => setPrivacyOpen((prev) => !prev)}
+              class="modal-close"
+              aria-label="Close About"
+              onClick={handleClose}
             >
-              <span>Privacy Policy</span>
-              <span aria-hidden="true">{privacyOpen ? '−' : '+'}</span>
+              ×
             </button>
-            {privacyOpen && (
-              <div class="accordion-content">
-                <p>
-                  Chauka runs with zero telemetry, zero ads, and zero analytics tracking. Your player names, preferences, match stats, and unlocked finishes are stored 100% locally on your device using offline browser storage (IndexedDB and Cache API).
-                </p>
+          </div>
+
+          <div class="modal-body">
+            {/* Developer Info & Support */}
+            <div class="section-card">
+              <h3 class="section-title">Developer Info &amp; Credits</h3>
+              <p class="about-bio">
+                Crafted by <strong>{APP_META.developerName}</strong>. {APP_META.developerBio}
+              </p>
+              <div class="support-btn-grid">
+                <a
+                  class="support-btn support-btn--website"
+                  href={APP_META.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  My Website
+                </a>
+                <button
+                  type="button"
+                  class="support-btn support-btn--tip"
+                  onClick={() => setTipOpen(true)}
+                >
+                  Send a Tip
+                </button>
               </div>
-            )}
+              <div class="link-list">
+                <a
+                  class="chip-link"
+                  href={APP_META.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub Source
+                </a>
+              </div>
+            </div>
+
+            {/* Local Stats & Storage Manager */}
+            <div class="section-card">
+              <h3 class="section-title">Local Stats &amp; Storage</h3>
+
+              <div class="stats-grid">
+                <div class="stat-tile">
+                  <div class="stat-tile__value">{stats.currentWinStreak}</div>
+                  <div class="stat-tile__label">Current Streak</div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-tile__value">{stats.bestWinStreak}</div>
+                  <div class="stat-tile__label">Best Streak</div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-tile__value">{stats.totalChaukas}</div>
+                  <div class="stat-tile__label">Total Chaukas</div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-tile__value">{stats.hardAiWins}</div>
+                  <div class="stat-tile__label">Hard AI Wins</div>
+                </div>
+              </div>
+
+              <div class="storage-row">
+                <span>Cached Themes: <strong>{formatBytes(storageUsedBytes)}</strong></span>
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  disabled={clearing}
+                  onClick={handleClearThemes}
+                >
+                  {clearing ? 'Clearing...' : 'Clear Cached Themes'}
+                </button>
+              </div>
+            </div>
+
+            {/* Privacy Policy Accordion */}
+            <div class="section-card">
+              <button
+                type="button"
+                class="accordion-trigger"
+                aria-expanded={privacyOpen}
+                onClick={() => setPrivacyOpen((prev) => !prev)}
+              >
+                <span>Privacy Policy</span>
+                <span aria-hidden="true">{privacyOpen ? '−' : '+'}</span>
+              </button>
+              {privacyOpen && (
+                <div class="accordion-content">
+                  <p>
+                    Chauka runs with zero telemetry, zero ads, and zero analytics tracking. Your player names, preferences, match stats, and unlocked finishes are stored 100% locally on your device using offline browser storage (IndexedDB and Cache API).
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

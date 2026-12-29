@@ -31,7 +31,7 @@ export type DiscFinishId =
 
 export interface PlayerSettings {
   p1Name: string;              // Max 8 chars, default "Player 1"
-  p2Name: string;              // Max 8 chars, default "Player 2" (or "Chauka AI")
+  p2Name: string;              // Max 8 chars, default "Player 2" (or "ChaukaAI")
   p2Type: OpponentType;        // 'human' | 'ai'
   aiDifficulty: AiDifficulty;  // Visible only when p2Type === 'ai'
   aiTurnOrder: AiTurnOrder;    // 'first' (AI goes 1st) | 'after' (P1 goes 1st)

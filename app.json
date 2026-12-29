@@ -1,0 +1,36 @@
+{
+  "slug": "chauka",
+  "name": {
+    "en": "Chauka",
+    "hi": "चौका"
+  },
+  "version": "v1.0.0",
+  "badge": {
+    "en": "New",
+    "hi": "नया"
+  },
+  "tags": ["Offline-First", "Games", "3D Board Game", "Connect-4", "AI Opponent", "PWA"],
+  "shortDesc": {
+    "en": "Tactile 3D Connect-4 with a clever AI, 5 scenic worlds, 8 procedural soundtracks, and 100% offline play.",
+    "hi": "3D Connect-4, स्मार्ट AI, 5 शानदार थीम और 8 बिल्ट-इन म्यूज़िक ट्रैक—बिना ऐड और बिना इंटरनेट के।"
+  },
+  "releaseNotes": [
+    {
+      "version": "v1.0.0",
+      "date": "2026-12-29",
+      "notes": {
+        "en": "Initial public launch with 3D Connect-4, Web Worker AI (Easy/Normal/Hard), 5 procedural environments, 8 music tracks, unlockable disc finishes, and BP Atelier support.",
+        "hi": "पहला पब्लिक लॉन्च: 3D Connect-4, स्मार्ट AI, 5 थीम, 8 बिल्ट-इन म्यूज़िक ट्रैक, अनलॉक होने वाले डिस्क फ़िनिश और पूरा ऑफ़लाइन सपोर्ट।"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "text": {
+        "en": "Feels like dropping real wooden-resin discs on a park bench—zero ads, zero lag, and that Hard AI actually makes you think.",
+        "hi": "ऐसा लगता है सच में असली डिस्क गिरा रहे हो—कोई ऐड नहीं, कोई लैग नहीं, और Hard AI सच में दिमाग़ लगवाता है।"
+      },
+      "author": "BP Atelier"
+    }
+  ]
+}
