@@ -10,7 +10,5 @@ export const APP_META = {
   upiPayeeName: 'Bishal Poonia',
   upiNote: 'Tip for Chauka',
   upiApps: 'GPay · PhonePe · Paytm · BHIM',
-  upiDeepLink:
-    'upi://pay?pa=7742059898%40ptsbi&pn=Bishal%20Poonia&tn=Tip%20for%20Chauka&cu=INR',
   buyMeACoffeeUrl: 'https://buymeacoffee.com/beeshoepew',
 } as const;

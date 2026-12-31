@@ -185,13 +185,11 @@ export function AboutModal({ onClearCache }: AboutModalProps) {
             </div>
           </div>
 
-          <div class="tip-actions">
-            <a
-              class="tip-action-btn tip-action-btn--upi"
-              href={APP_META.upiDeepLink}
-            >
-              Open UPI App
-            </a>
+          <p class="tip-offline-note" style="margin-top: 8px; margin-bottom: 8px;">
+            In India? Scan with any UPI app, or copy the UPI ID and paste it in Paytm / PhonePe / GPay / BHIM. Outside India or paying by card/PayPal? Use Buy Me a Coffee.
+          </p>
+
+          <div class="tip-actions" style="grid-template-columns: 1fr;">
             <a
               class="tip-action-btn tip-action-btn--coffee"
               href={APP_META.buyMeACoffeeUrl}
